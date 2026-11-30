@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Amiri", Georgia, serif;
+  --font-editorial-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+  --color-ivory: #F7F4EF;
+  --color-navy: #062853;
+  --color-navy-deep: #031733;
+  --color-gold: #C5A059;
+  --color-gold-soft: #E5D3B3;
+  --color-hydrangea: #6B9BD2;
+}
+
+:root {
+  --inv-bg: #F7F4EF;
+  --inv-navy: #062853;
+  --inv-text: #062853;
+  --inv-gold: #C5A059;
+  --inv-gold-soft: #E5D3B3;
+  --inv-hydrangea: #6B9BD2;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--inv-bg);
+  color: var(--inv-text);
+}
+
+.paper-texture,
+.luxury-paper-backdrop {
+  background-color: #F7F4EF;
+  background-image:
+    radial-gradient(rgba(6, 40, 83, 0.024) 1px, transparent 0px),
+    radial-gradient(rgba(166, 148, 120, 0.03) 1px, transparent 0px),
+    linear-gradient(rgba(255, 255, 255, 0.35) 0%, rgba(242, 237, 228, 0.25) 100%);
+  background-position: 0px 0px, 9px 11px, 0px 0px;
+  background-size: 28px 28px, 19px 19px, 100% 100%;
+}
+
+.font-display-arabic,
+.font-amiri {
+  font-family: "Amiri", Georgia, serif;
+}
+
+.font-tajawal {
+  font-family: "Tajawal", "Cairo", sans-serif;
+}
+
+.font-editorial-serif {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-numerals {
+  font-family: "Tajawal", "Cairo", sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+.navy-card {
+  background-color: #062853;
+  border-radius: 18px;
+  box-shadow:
+    rgba(6, 40, 83, 0.16) 0px 14px 36px,
+    rgba(6, 40, 83, 0.08) 0px 4px 12px;
+}
+
+.royal-navy-surface {
+  background-color: #062853;
+  background-image:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(229, 211, 179, 0.13), transparent 68%),
+    linear-gradient(172deg, #093268 0%, #062853 48%, #041D3E 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(229, 211, 179, 0.2),
+    0 22px 48px -20px rgba(6, 40, 83, 0.48);
+}
+
+.white-card,
+.ivory-card-surface {
+  background-color: #FFFFFF;
+  border: 1px solid #EAE3D7;
+  box-shadow:
+    rgba(6, 40, 83, 0.07) 0px 10px 30px,
+    rgba(6, 40, 83, 0.04) 0px 2px 8px;
+}
+
+@keyframes ambience-fall-descent {
+  0% {
+    transform: translate3d(0, -6%, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  82% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(0, 104%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ambience-petal-sway-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-14deg) scale(0.96);
+  }
+  50% {
+    transform: translate3d(18px, 0, 0) rotate(24deg) scale(1.04);
+  }
+}
+
+@keyframes ambience-petal-sway-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(18deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 0, 0) rotate(-22deg) scale(0.94);
+  }
+}
+
+@keyframes ambience-petal-sway-c {
+  0%,
+  100% {
+    transform: translate3d(-8px, 0, 0) rotate(-8deg) scale(0.98);
+  }
+  50% {
+    transform: translate3d(12px, 0, 0) rotate(16deg) scale(1.05);
+  }
+}
+
+@keyframes ambience-mote-twinkle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.75);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(8px, 0, 0) scale(1.22);
+    opacity: 1;
+  }
+}
+
+.ambience-track {
+  will-change: transform, opacity;
+  animation-name: ambience-fall-descent;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ambience-fall-medium {
+  animation-duration: 12s;
+}
+
+.ambience-fall-slow {
+  animation-duration: 16s;
+}
+
+.ambience-fall-calm {
+  animation-duration: 21s;
+}
+
+.ambience-phase-1 {
+  animation-delay: -1.5s;
+}
+.ambience-phase-2 {
+  animation-delay: -4.2s;
+}
+.ambience-phase-3 {
+  animation-delay: -7.1s;
+}
+.ambience-phase-4 {
+  animation-delay: -9.8s;
+}
+.ambience-phase-5 {
+  animation-delay: -12.4s;
+}
+.ambience-phase-6 {
+  animation-delay: -15.2s;
+}
+.ambience-phase-7 {
+  animation-delay: -17.9s;
+}
+.ambience-phase-8 {
+  animation-delay: -2.9s;
+}
+
+.ambience-petal-sway-a {
+  animation: ambience-petal-sway-a 5.6s ease-in-out infinite;
+}
+
+.ambience-petal-sway-b {
+  animation: ambience-petal-sway-b 6.4s ease-in-out infinite;
+}
+
+.ambience-petal-sway-c {
+  animation: ambience-petal-sway-c 7.2s ease-in-out infinite;
+}
+
+.ambience-mote-twinkle-a {
+  animation: ambience-mote-twinkle 4.4s ease-in-out infinite;
+}
+
+.ambience-mote-twinkle-b {
+  animation: ambience-mote-twinkle 5.8s ease-in-out infinite;
+  animation-delay: -2.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambience-track,
+  .ambience-petal-sway-a,
+  .ambience-petal-sway-b,
+  .ambience-petal-sway-c,
+  .ambience-mote-twinkle-a,
+  .ambience-mote-twinkle-b {
+    animation: none !important;
+  }
+  .ambience-track {
+    opacity: 0;
+  }
+}

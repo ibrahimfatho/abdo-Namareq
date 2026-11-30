@@ -1,0 +1,8 @@
+{
+  "name": "دعوة خاصة — Luxury Arabic Digital Invitation",
+  "description": "دعوة إلكترونية فاخرة وتفاعلية باللغة العربية بتصميم تحريري راقٍ مع عدّاد تنازلي وتأكيد حضور.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

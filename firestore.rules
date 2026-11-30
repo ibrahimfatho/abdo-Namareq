@@ -1,0 +1,238 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'ibrahimfatho@gmail.com';
+    }
+
+    function isAdmin() {
+      return isOwnerAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidSpecialNotes(data) {
+      return !('specialNotes' in data) || (
+        data.specialNotes is list &&
+        data.specialNotes.size() <= 10 &&
+        (data.specialNotes.size() == 0 || (data.specialNotes[0] is string && data.specialNotes[0].size() <= 200))
+      );
+    }
+
+    // Validation Blueprint: GuestWish
+    function isValidWish(data) {
+      return data.keys().hasAll(['author', 'message', 'createdAtLabel', 'isPublic', 'createdAt']) &&
+        data.keys().hasOnly(['author', 'message', 'createdAtLabel', 'isPublic', 'createdAt']) &&
+        isBoundedString(data.author, 2, 80) &&
+        isBoundedString(data.message, 2, 500) &&
+        isBoundedString(data.createdAtLabel, 4, 60) &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: InvitationSettings
+    function isValidInvitation(data) {
+      return data.keys().hasAll([
+          'coverEyebrow',
+          'occasionTitle',
+          'ceremonyHeading',
+          'mainNames',
+          'brideShortName',
+          'groomShortName',
+          'brideFullName',
+          'groomFullName',
+          'heroHeadline',
+          'eventDateISO',
+          'eventDurationHours',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'coverEyebrow',
+          'occasionTitle',
+          'ceremonyHeading',
+          'receptionLead',
+          'openingVerse',
+          'openingVerseRef',
+          'mainNames',
+          'brideShortName',
+          'groomShortName',
+          'brideFullName',
+          'brideSubtitle',
+          'groomFullName',
+          'groomSubtitle',
+          'familyOneLabel',
+          'familyOneName',
+          'familyTwoLabel',
+          'familyTwoName',
+          'heroHeadline',
+          'subtitle',
+          'invitationMessage',
+          'coverFooterNote',
+          'eventDateISO',
+          'eventDurationHours',
+          'displayDate',
+          'eventTime',
+          'venueName',
+          'venueAddress',
+          'mapQuery',
+          'googleMapsUrl',
+          'bridePhotoUrl',
+          'groomPhotoUrl',
+          'couplePhotoUrl',
+          'specialNotes',
+          'audioUrl',
+          'updatedAt'
+        ]) &&
+        isBoundedString(data.coverEyebrow, 1, 60) &&
+        isBoundedString(data.occasionTitle, 1, 80) &&
+        isBoundedString(data.ceremonyHeading, 1, 100) &&
+        isOptionalBoundedString(data, 'receptionLead', 100) &&
+        isOptionalBoundedString(data, 'openingVerse', 240) &&
+        isOptionalBoundedString(data, 'openingVerseRef', 80) &&
+        isBoundedString(data.mainNames, 1, 120) &&
+        isBoundedString(data.brideShortName, 1, 60) &&
+        isBoundedString(data.groomShortName, 1, 60) &&
+        isBoundedString(data.brideFullName, 1, 120) &&
+        isOptionalBoundedString(data, 'brideSubtitle', 60) &&
+        isBoundedString(data.groomFullName, 1, 120) &&
+        isOptionalBoundedString(data, 'groomSubtitle', 60) &&
+        isOptionalBoundedString(data, 'familyOneLabel', 60) &&
+        isOptionalBoundedString(data, 'familyOneName', 120) &&
+        isOptionalBoundedString(data, 'familyTwoLabel', 60) &&
+        isOptionalBoundedString(data, 'familyTwoName', 120) &&
+        isBoundedString(data.heroHeadline, 1, 120) &&
+        isOptionalBoundedString(data, 'subtitle', 200) &&
+        isOptionalBoundedString(data, 'invitationMessage', 800) &&
+        isOptionalBoundedString(data, 'coverFooterNote', 200) &&
+        isBoundedString(data.eventDateISO, 10, 40) &&
+        data.eventDurationHours is number &&
+        data.eventDurationHours >= 1 &&
+        data.eventDurationHours <= 24 &&
+        isOptionalBoundedString(data, 'displayDate', 120) &&
+        isOptionalBoundedString(data, 'eventTime', 30) &&
+        isOptionalBoundedString(data, 'venueName', 200) &&
+        isOptionalBoundedString(data, 'venueAddress', 200) &&
+        isOptionalBoundedString(data, 'mapQuery', 300) &&
+        isOptionalBoundedString(data, 'googleMapsUrl', 500) &&
+        isOptionalBoundedString(data, 'bridePhotoUrl', 220000) &&
+        isOptionalBoundedString(data, 'groomPhotoUrl', 220000) &&
+        isOptionalBoundedString(data, 'couplePhotoUrl', 260000) &&
+        isValidSpecialNotes(data) &&
+        isOptionalBoundedString(data, 'audioUrl', 260000) &&
+        data.updatedAt is timestamp;
+    }
+
+    // Singleton invitation settings: public get for 'main', strictly admin-only writes
+    match /invitation/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(docId) &&
+        docId == 'main' &&
+        isValidInvitation(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(docId) &&
+        docId == 'main' &&
+        isValidInvitation(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'coverEyebrow',
+          'occasionTitle',
+          'ceremonyHeading',
+          'receptionLead',
+          'openingVerse',
+          'openingVerseRef',
+          'mainNames',
+          'brideShortName',
+          'groomShortName',
+          'brideFullName',
+          'brideSubtitle',
+          'groomFullName',
+          'groomSubtitle',
+          'familyOneLabel',
+          'familyOneName',
+          'familyTwoLabel',
+          'familyTwoName',
+          'heroHeadline',
+          'subtitle',
+          'invitationMessage',
+          'coverFooterNote',
+          'eventDateISO',
+          'eventDurationHours',
+          'displayDate',
+          'eventTime',
+          'venueName',
+          'venueAddress',
+          'mapQuery',
+          'googleMapsUrl',
+          'bridePhotoUrl',
+          'groomPhotoUrl',
+          'couplePhotoUrl',
+          'specialNotes',
+          'audioUrl',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Public guestbook wishes: guests can read & submit valid wishes; immutable; admin-only delete
+    match /wishes/{wishId} {
+      allow get: if isValidId(wishId) && existing().isPublic == true;
+      allow list: if resource.data.isPublic == true;
+      allow create: if isValidId(wishId) &&
+        isValidWish(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(wishId) && isAdmin();
+    }
+
+    // Trusted admin lookup table (never writable from client SDK)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() &&
+        isValidId(adminUid) &&
+        (request.auth.uid == adminUid || isOwnerAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "InvitationSettings": {
+      "title": "InvitationSettings",
+      "description": "Publicly readable wedding invitation details editable strictly by the verified admin.",
+      "type": "object",
+      "properties": {
+        "coverEyebrow": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "occasionTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ceremonyHeading": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "receptionLead": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "openingVerse": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "openingVerseRef": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "mainNames": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "brideShortName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "groomShortName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "brideFullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "brideSubtitle": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "groomFullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "groomSubtitle": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "familyOneLabel": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "familyOneName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "familyTwoLabel": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "familyTwoName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "heroHeadline": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "invitationMessage": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "coverFooterNote": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "eventDateISO": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "eventDurationHours": { "type": "number" },
+        "displayDate": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "eventTime": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "venueName": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "venueAddress": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "mapQuery": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "googleMapsUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "bridePhotoUrl": { "type": "string", "minLength": 0, "maxLength": 220000 },
+        "groomPhotoUrl": { "type": "string", "minLength": 0, "maxLength": 220000 },
+        "couplePhotoUrl": { "type": "string", "minLength": 0, "maxLength": 260000 },
+        "specialNotes": { "type": "array", "description": "Optional bounded list of event notes (max 10)." },
+        "audioUrl": { "type": "string", "minLength": 0, "maxLength": 260000 },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last admin update." }
+      },
+      "required": [
+        "coverEyebrow",
+        "occasionTitle",
+        "ceremonyHeading",
+        "mainNames",
+        "brideShortName",
+        "groomShortName",
+        "brideFullName",
+        "groomFullName",
+        "heroHeadline",
+        "eventDateISO",
+        "eventDurationHours",
+        "updatedAt"
+      ]
+    },
+    "GuestWish": {
+      "title": "GuestWish",
+      "description": "Public congratulatory wish posted by a wedding guest; immutable once created and deletable strictly by the admin.",
+      "type": "object",
+      "properties": {
+        "author": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "createdAtLabel": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of wish submission." }
+      },
+      "required": [
+        "author",
+        "message",
+        "createdAtLabel",
+        "isPublic",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin allowlist entry for moderation access.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin"], "maxLength": 20 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 }
+      },
+      "required": ["role", "email"]
+    }
+  },
+  "firestore": {
+    "/invitation/{docId}": {
+      "schema": { "$ref": "#/entities/InvitationSettings" },
+      "description": "Singleton wedding invitation settings document at /invitation/main."
+    },
+    "/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/GuestWish" },
+      "description": "Public guestbook congratulatory wishes; anyone can read/create, only admin can delete."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-only trusted admin directory."
+    }
+  }
+}

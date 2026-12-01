@@ -10,7 +10,8 @@ import {
 import firebaseConfig from '../firebase-applet-config.json';
 import type { InvitationConfig } from './types/invitation';
 
-export const OWNER_ADMIN_EMAIL = 'ibrahimfatho@gmail.com';
+export const OWNER_ADMIN_EMAIL = 'ibrahimfatho@gmail.com',
+  'bdalqadrbdalhfyzmhmd@gmail.com';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);

@@ -10,8 +10,11 @@ import {
 import firebaseConfig from '../firebase-applet-config.json';
 import type { InvitationConfig } from './types/invitation';
 
-export const OWNER_ADMIN_EMAIL = 'ibrahimfatho@gmail.com',
-  'bdalqadrbdalhfyzmhmd@gmail.com';
+export const OWNER_ADMIN_EMAIL = 'ibrahimfatho@gmail.com';
+export const ADMIN_EMAILS = [
+  'ibrahimfatho@gmail.com',
+  'bdalqadrbdalhfyzmhmd@gmail.com',
+] as const;
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -90,7 +93,8 @@ export async function checkIsUserAdmin(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) {
     return false;
   }
-  if (user.email?.toLowerCase() === OWNER_ADMIN_EMAIL) {
+  const normalizedEmail = user.email?.trim().toLowerCase() ?? '';
+  if ((ADMIN_EMAILS as readonly string[]).includes(normalizedEmail)) {
     return true;
   }
   try {

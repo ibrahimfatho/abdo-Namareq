@@ -27,7 +27,11 @@ test('Dirty Dozen #1, #2, #3: only verified admin can delete wishes (no unauthen
   );
   assert.ok(
     rulesText.includes("request.auth.token.email == 'ibrahimfatho@gmail.com'"),
-    'Owner admin email must be explicitly checked',
+    'Primary owner admin email must be explicitly checked',
+  );
+  assert.ok(
+    rulesText.includes("request.auth.token.email == 'bdalqadrbdalhfyzmhmd@gmail.com'"),
+    'Secondary authorized admin email must be explicitly checked',
   );
   assert.ok(
     rulesText.includes('request.auth.token.email_verified == true'),
